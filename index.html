@@ -1,0 +1,2124 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>মোবাইল ওয়ালেট | BANGLA QR</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Hind Siliguri"', '"Inter"', 'sans-serif'],
+            mono: ['"Inter"', 'monospace'],
+          },
+          colors: {
+            qrMagenta: '#E2136E',
+            qrCrimson: '#C8105C',
+            qrEmerald: '#0E9F6E',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    .bangla-qr-card {
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 16px;
+      border-top: 3px solid #e11d48;
+      border-left: 3px solid #e2136e;
+      border-right: 3px solid #0e9f6e;
+      border-bottom: 5px solid #0e9f6e;
+      box-shadow: 0 14px 30px -14px rgba(226, 19, 110, 0.28);
+    }
+    .bangla-qr-brand {
+      color: #dc2626;
+      letter-spacing: 0.14em;
+      font-weight: 800;
+    }
+    .bangla-qr-matrix {
+      border: 2.5px solid #e2136e;
+      border-radius: 14px;
+      padding: 10px;
+      background: #fff9fc;
+    }
+    .thin-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .thin-scroll::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 9999px;
+    }
+    .thin-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen antialiased selection:bg-pink-200 selection:text-pink-950">
+  <div id="walletAppRoot" class="max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4">
+
+    <!-- ১. শীর্ষ হেডার -->
+    <header class="rounded-3xl bg-white border border-slate-200/90 px-4 sm:px-6 py-3.5 shadow-xs flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="h-11 w-11 rounded-2xl bg-gradient-to-br from-qrMagenta to-qrEmerald text-white flex items-center justify-center font-bold text-base shadow-xs shrink-0">
+          BQR
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-bold text-slate-900 truncate">মোবাইল ওয়ালেট</h1>
+            <span class="rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold">
+              বরাদ্দ স্টোরেজ: ১০০+ GB (IndexedDB + localStorage)
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-slate-500 truncate">
+            অ্যাডমিন নম্বর: <span class="font-bold text-slate-700">হাইড (গোপন)</span> • <span id="storageTelemetryLabel" class="font-mono text-slate-600">স্টোরেজ প্রস্তুত</span>
+          </p>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        id="openAdminPanelBtn"
+        class="rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white px-4 py-2.5 text-xs sm:text-sm font-bold shadow-xs shrink-0 transition"
+      >
+        অ্যাডমিন প্যানেল
+      </button>
+    </header>
+
+    <!-- ২. লাইভ অ্যাডমিন এসএমএস বার -->
+    <section
+      aria-label="অ্যাডমিন এসএমএস বার"
+      class="rounded-2xl bg-slate-900 text-white px-4 py-3 shadow-sm border border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-3"
+    >
+      <div class="flex items-start sm:items-center gap-3 min-w-0">
+        <span class="rounded-xl bg-qrMagenta text-white px-2.5 py-1 text-[11px] font-bold shrink-0">
+          অ্যাডমিন এসএমএস বার
+        </span>
+        <div class="min-w-0">
+          <p id="liveAdminSmsHeadline" class="text-xs sm:text-sm font-semibold text-slate-100 truncate">
+            এখনো কোনো এসএমএস আসেনি। ক্যাশ ইন, ক্যাশ আউট, রিচার্জ, পেমেন্ট বা কাজ করলে এখানে এসএমএস দেখা যাবে।
+          </p>
+          <p id="liveAdminSmsSubline" class="text-[11px] text-slate-400 mt-0.5">
+            অ্যাডমিন নম্বর: হাইড (গোপন) • মোট এসএমএস: 0
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 self-end lg:self-center shrink-0">
+        <span id="adminUnreadCountBadge" class="rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/40 px-2.5 py-1 text-[11px] font-bold">
+          0 নতুন
+        </span>
+        <button
+          type="button"
+          id="openInboxFromSmsBarBtn"
+          class="rounded-xl bg-white/10 hover:bg-white/20 active:scale-[0.99] text-white px-3 py-1.5 text-xs font-bold transition"
+        >
+          অ্যাডমিন এসএমএস ইনবক্স
+        </button>
+      </div>
+    </section>
+
+    <!-- ৩. নোটিফিকেশন ব্যানার -->
+    <div
+      id="appFeedbackBanner"
+      class="hidden rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold border shadow-xs"
+      role="status"
+      aria-live="polite"
+    ></div>
+
+    <!-- ৪. অ্যাডমিন পাসওয়ার্ড লগইন মোডাল (পাসওয়ার্ড: 017259610) -->
+    <div
+      id="adminAuthModal"
+      class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="adminAuthModalTitle"
+    >
+      <div class="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl border border-slate-200">
+        <div class="text-center mb-5">
+          <div class="mx-auto mb-3 h-12 w-12 rounded-2xl bg-slate-900 text-white flex items-center justify-center font-bold text-lg">
+            A
+          </div>
+          <h2 id="adminAuthModalTitle" class="text-lg font-bold text-slate-900">অ্যাডমিন প্যানেল</h2>
+          <p class="text-xs text-slate-500 mt-1">
+            অ্যাডমিন নম্বর: <strong class="text-slate-800">হাইড (গোপন)</strong>। প্রবেশ করতে পাসওয়ার্ড দিন।
+          </p>
+        </div>
+
+        <form id="adminAuthForm" class="space-y-4">
+          <div>
+            <label for="adminPasswordInput" class="block text-xs font-semibold text-slate-700 mb-1.5">
+              অ্যাডমিন পাসওয়ার্ড <span class="text-rose-600">*</span>
+            </label>
+            <input
+              type="password"
+              id="adminPasswordInput"
+              placeholder="অ্যাডমিন পাসওয়ার্ড লিখুন"
+              required
+              class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-mono focus:border-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-200"
+            />
+          </div>
+
+          <p id="adminAuthErrorMsg" class="hidden text-xs font-semibold text-rose-600 text-center">
+            ভুল পাসওয়ার্ড দেওয়া হয়েছে। আবার চেষ্টা করুন।
+          </p>
+
+          <div class="flex items-center gap-2.5">
+            <button
+              type="button"
+              id="closeAdminAuthModalBtn"
+              class="flex-1 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 font-bold py-2.5 text-xs sm:text-sm transition"
+            >
+              বাতিল
+            </button>
+            <button
+              type="submit"
+              class="flex-1 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 text-xs sm:text-sm transition"
+            >
+              প্রবেশ করুন
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ৫. অ্যাডমিন ড্যাশবোর্ড -->
+    <section
+      id="adminDashboardSection"
+      aria-label="অ্যাডমিন প্যানেল"
+      class="hidden rounded-3xl bg-white p-5 sm:p-7 shadow-md border-2 border-slate-900/15 space-y-6"
+    >
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="rounded-full bg-slate-900 text-white px-3 py-0.5 text-xs font-bold">অ্যাডমিন প্যানেল</span>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">ক্যাশ ইন, কাজ/রিওয়ার্ড/চার্জ, ব্যাকআপ ও এসএমএস ইনবক্স</h2>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">
+            অ্যাডমিন নম্বর: <strong class="text-slate-800">হাইড (গোপন)</strong> • মোট ব্যবহারকারী: <strong id="adminUserCountText" class="font-mono text-slate-900">0</strong>
+          </p>
+        </div>
+
+        <button
+          type="button"
+          id="lockAdminPanelBtn"
+          class="self-start sm:self-center rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-[0.99] text-slate-800 font-bold px-4 py-2 text-xs transition"
+        >
+          লক / বন্ধ করুন
+        </button>
+      </div>
+
+      <!-- স্টোরেজ ও ব্যাকআপ -->
+      <div class="rounded-2xl bg-emerald-50/70 border border-emerald-200 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="space-y-0.5">
+          <p class="text-xs sm:text-sm font-bold text-emerald-950">
+            বরাদ্দ স্টোরেজ: ১০০+ GB (IndexedDB + localStorage)
+          </p>
+          <p id="adminStorageDetailText" class="text-[11px] sm:text-xs text-emerald-800 font-mono">
+            সকল অ্যাকাউন্ট, সেলফি, কাজ, লেনদেন ও চ্যাট স্বয়ংক্রিয়ভাবে সংরক্ষিত হচ্ছে।
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            id="adminBackupDownloadBtn"
+            class="rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white px-3.5 py-2 text-xs font-bold transition"
+          >
+            ব্যাকআপ ডাউনলোড
+          </button>
+          <button
+            type="button"
+            id="adminBackupRestoreBtn"
+            class="rounded-xl bg-white hover:bg-emerald-100 active:scale-[0.99] text-emerald-900 border border-emerald-300 px-3.5 py-2 text-xs font-bold transition"
+          >
+            ব্যাকআপ রিস্টোর
+          </button>
+          <input type="file" id="adminBackupFileInput" accept="application/json,.json" class="hidden" />
+        </div>
+      </div>
+
+      <!-- ক্যাশ ইন ফর্ম -->
+      <div class="rounded-2xl bg-slate-50 border border-slate-200/90 p-4 sm:p-5 space-y-4">
+        <div>
+          <h3 class="text-sm sm:text-base font-bold text-slate-900">ক্যাশ ইন (অ্যাডমিন)</h3>
+          <p class="text-xs text-slate-500">ব্যবহারকারী নির্বাচন করুন বা ১১ সংখ্যার মোবাইল নম্বর লিখে ব্যালেন্স যুক্ত করুন</p>
+        </div>
+
+        <form id="adminCashInForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+          <div>
+            <label for="adminCashInUserSelect" class="block text-xs font-semibold text-slate-700 mb-1">
+              নিবন্ধিত ব্যবহারকারী
+            </label>
+            <select
+              id="adminCashInUserSelect"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs sm:text-sm font-semibold text-slate-800 focus:border-slate-900 focus:outline-none"
+            ></select>
+          </div>
+
+          <div>
+            <label for="adminCashInMobileInput" class="block text-xs font-semibold text-slate-700 mb-1">
+              মোবাইল নম্বর (১১ ডিজিট) <span class="text-rose-600">*</span>
+            </label>
+            <input
+              type="tel"
+              id="adminCashInMobileInput"
+              inputmode="numeric"
+              maxlength="11"
+              placeholder="01XXXXXXXXX"
+              required
+              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs sm:text-sm font-mono focus:border-slate-900 focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label for="adminCashInAmountInput" class="block text-xs font-semibold text-slate-700 mb-1">
+              ক্যাশ ইন পরিমাণ (৳) <span class="text-rose-600">*</span>
+            </label>
+            <input
+              type="number"
+              id="adminCashInAmountInput"
+              min="1"
+              step="0.01"
+              placeholder="যেমন: 1000"
+              required
+              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs sm:text-sm font-mono focus:border-slate-900 focus:outline-none"
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold py-2.5 px-4 text-xs sm:text-sm shadow-xs transition"
+          >
+            ক্যাশ ইন করুন
+          </button>
+        </form>
+      </div>
+
+      <!-- অ্যাডমিন: কাজ সেটআপ ও রিওয়ার্ড/চার্জ নিয়ন্ত্রণ -->
+      <div class="rounded-2xl bg-pink-50/50 border border-pink-200/80 p-4 sm:p-5 space-y-4">
+        <div>
+          <h3 class="text-sm sm:text-base font-bold text-slate-900">কাজ সেটআপ: YouTube ভিডিও ও ওয়েবসাইট রিচ</h3>
+          <p class="text-xs text-slate-600">
+            YouTube লাইক-কমেন্টে সর্বোচ্চ <strong>১০০ টাকা</strong> পর্যন্ত রিওয়ার্ড দিতে পারেন, অথবা ওয়েবসাইট ভিজিট/রিচ কাজের জন্য টাকা নিতে (চার্জ) বা দিতে পারেন।
+          </p>
+        </div>
+
+        <form id="adminTaskSetupForm" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div>
+            <label for="adminTaskTypeInput" class="block text-xs font-semibold text-slate-700 mb-1">কাজের ধরন</label>
+            <select
+              id="adminTaskTypeInput"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs sm:text-sm font-semibold text-slate-800 focus:border-qrMagenta focus:outline-none"
+            >
+              <option value="youtube">YouTube ভিডিও (লাইক ও কমেন্ট রিওয়ার্ড)</option>
+              <option value="website">ওয়েবসাইট ওপেন / রিচ কাজ</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="adminTaskTitleInput" class="block text-xs font-semibold text-slate-700 mb-1">কাজের শিরোনাম</label>
+            <input
+              type="text"
+              id="adminTaskTitleInput"
+              placeholder="যেমন: ভিডিও দেখে লাইক ও কমেন্ট করুন"
+              required
+              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs sm:text-sm focus:border-qrMagenta focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label for="adminTaskUrlInput" class="block text-xs font-semibold text-slate-700 mb-1">YouTube বা ওয়েবসাইট লিংক</label>
+            <input
+              type="text"
+              id="adminTaskUrlInput"
+              placeholder="https://youtube.com/... বা https://example.com"
+              required
+              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs sm:text-sm font-mono focus:border-qrMagenta focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label for="adminTaskFinanceModeInput" class="block text-xs font-semibold text-slate-700 mb-1">টাকার নিয়ম (রিওয়ার্ড / চার্জ)</label>
+            <select
+              id="adminTaskFinanceModeInput"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs sm:text-sm font-semibold text-slate-800 focus:border-qrMagenta focus:outline-none"
+            >
+              <option value="reward">ব্যবহারকারীকে রিওয়ার্ড দিন (সর্বোচ্চ ১০০ টাকা)</option>
+              <option value="charge">ব্যবহারকারীর কাছ থেকে টাকা নিন (চার্জ/ফি)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="adminTaskAmountInput" class="block text-xs font-semibold text-slate-700 mb-1">পরিমাণ (৳)</label>
+            <input
+              type="number"
+              id="adminTaskAmountInput"
+              min="1"
+              max="100"
+              step="1"
+              value="100"
+              required
+              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs sm:text-sm font-mono focus:border-qrMagenta focus:outline-none"
+            />
+          </div>
+
+          <div class="flex items-end">
+            <button
+              type="submit"
+              class="w-full rounded-xl bg-qrMagenta hover:bg-qrCrimson active:scale-[0.99] text-white font-bold py-2.5 px-4 text-xs sm:text-sm shadow-xs transition"
+            >
+              কাজ প্রকাশ করুন
+            </button>
+          </div>
+
+          <div class="md:col-span-2 lg:col-span-3">
+            <label for="adminTaskNoteInput" class="block text-xs font-semibold text-slate-700 mb-1">কাজের নির্দেশনা</label>
+            <input
+              type="text"
+              id="adminTaskNoteInput"
+              placeholder="যেমন: লিংক ওপেন করে লাইক ও কমেন্টের স্ক্রিনশট নিচের চ্যাটিং বক্সে দিন।"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm focus:border-qrMagenta focus:outline-none"
+            />
+          </div>
+        </form>
+      </div>
+
+      <!-- অ্যাডমিন এসএমএস ইনবক্স -->
+      <div id="adminSmsInboxSection" class="rounded-2xl bg-slate-50 border border-slate-200/90 p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">অ্যাডমিন এসএমএস ইনবক্স</h3>
+            <p class="text-xs text-slate-500">ক্যাশ ইন, ক্যাশ আউট, রিচার্জ, পেমেন্ট ও কাজ/রিওয়ার্ড/চার্জ অ্যালার্ট</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5" id="adminSmsFilterBar">
+            <button type="button" data-sms-filter="all" class="sms-filter-btn rounded-xl px-3 py-1.5 text-xs font-bold transition">সব</button>
+            <button type="button" data-sms-filter="cash_in" class="sms-filter-btn rounded-xl px-3 py-1.5 text-xs font-bold transition">ক্যাশ ইন</button>
+            <button type="button" data-sms-filter="cash_out" class="sms-filter-btn rounded-xl px-3 py-1.5 text-xs font-bold transition">ক্যাশ আউট</button>
+            <button type="button" data-sms-filter="recharge" class="sms-filter-btn rounded-xl px-3 py-1.5 text-xs font-bold transition">রিচার্জ</button>
+            <button type="button" data-sms-filter="payment" class="sms-filter-btn rounded-xl px-3 py-1.5 text-xs font-bold transition">পেমেন্ট</button>
+            <button type="button" data-sms-filter="task" class="sms-filter-btn rounded-xl px-3 py-1.5 text-xs font-bold transition">কাজ/রিওয়ার্ড/চার্জ</button>
+          </div>
+        </div>
+
+        <div id="adminSmsInboxFeed" class="max-h-72 overflow-y-auto thin-scroll divide-y divide-slate-200/80 rounded-xl bg-white border border-slate-200 px-3.5"></div>
+      </div>
+
+      <!-- নিবন্ধিত ব্যবহারকারী (শুধু অ্যাডমিনের জন্য) -->
+      <div class="space-y-3">
+        <div>
+          <h3 class="text-sm sm:text-base font-bold text-slate-900">নিবন্ধিত ব্যবহারকারী, সেলফি ও সাম্প্রতিক লেনদেন</h3>
+          <p class="text-xs text-slate-500">অন্যান্য অ্যাকাউন্টের তথ্য শুধুমাত্র অ্যাডমিন দেখতে পারবেন</p>
+        </div>
+
+        <div id="adminUsersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ৬. লগইন ও নতুন অ্যাকাউন্ট নিবন্ধন সেকশন -->
+    <section id="authGatewaySection" aria-label="লগইন ও নতুন অ্যাকাউন্ট" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-7 rounded-3xl bg-white p-5 sm:p-7 shadow-xs border border-slate-200/90 space-y-5">
+        <div class="grid grid-cols-2 gap-2 rounded-2xl bg-slate-100 p-1.5" role="tablist">
+          <button
+            type="button"
+            id="tabLoginBtn"
+            role="tab"
+            aria-selected="true"
+            class="rounded-xl py-2.5 text-xs sm:text-sm font-bold transition bg-white text-qrMagenta shadow-xs"
+          >
+            লগইন
+          </button>
+          <button
+            type="button"
+            id="tabRegisterBtn"
+            role="tab"
+            aria-selected="false"
+            class="rounded-xl py-2.5 text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900"
+          >
+            নতুন অ্যাকাউন্ট খুলুন
+          </button>
+        </div>
+
+        <!-- লগইন ফর্ম -->
+        <form id="loginAccountForm" class="space-y-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">অ্যাকাউন্টে লগইন করুন</h2>
+            <p class="text-xs text-slate-500 mt-0.5">১১ সংখ্যার মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে প্রবেশ করুন।</p>
+          </div>
+
+          <div>
+            <label for="loginMobileField" class="block text-xs font-semibold text-slate-700 mb-1">
+              মোবাইল নম্বর (১১ ডিজিট) <span class="text-rose-600">*</span>
+            </label>
+            <input
+              type="tel"
+              id="loginMobileField"
+              inputmode="numeric"
+              maxlength="11"
+              placeholder="01XXXXXXXXX"
+              required
+              class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-mono focus:border-qrMagenta focus:outline-none focus:ring-2 focus:ring-pink-200"
+            />
+          </div>
+
+          <div>
+            <label for="loginPasswordField" class="block text-xs font-semibold text-slate-700 mb-1">
+              পাসওয়ার্ড <span class="text-rose-600">*</span>
+            </label>
+            <input
+              type="password"
+              id="loginPasswordField"
+              placeholder="আপনার পাসওয়ার্ড লিখুন"
+              required
+              class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-qrMagenta focus:outline-none focus:ring-2 focus:ring-pink-200"
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="w-full rounded-xl bg-gradient-to-r from-qrMagenta to-qrEmerald hover:opacity-95 active:scale-[0.99] text-white font-bold py-3 text-sm shadow-sm transition"
+          >
+            লগইন করুন
+          </button>
+        </form>
+
+        <!-- নতুন অ্যাকাউন্ট নিবন্ধন ফর্ম -->
+        <form id="registerAccountForm" class="hidden space-y-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">নতুন অ্যাকাউন্ট খুলুন</h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              নাম, ইউনিক ১১ সংখ্যার মোবাইল নম্বর, কাস্টম পাসওয়ার্ড এবং বাধ্যতামূলক সেলফি ভেরিফিকেশন সম্পন্ন করুন।
+            </p>
+          </div>
+
+          <div>
+            <label for="regFullNameField" class="block text-xs font-semibold text-slate-700 mb-1">
+              পূর্ণ নাম <span class="text-rose-600">*</span>
+            </label>
+            <input
+              type="text"
+              id="regFullNameField"
+              placeholder="আপনার পূর্ণ নাম লিখুন"
+              required
+              class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-qrMagenta focus:outline-none focus:ring-2 focus:ring-pink-200"
+            />
+          </div>
+
+          <div>
+            <label for="regMobileField" class="block text-xs font-semibold text-slate-700 mb-1">
+              মোবাইল নম্বর (০১ দিয়ে শুরু, ১১ ডিজিট) <span class="text-rose-600">*</span>
+            </label>
+            <input
+              type="tel"
+              id="regMobileField"
+              inputmode="numeric"
+              maxlength="11"
+              placeholder="01XXXXXXXXX"
+              required
+              class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-mono focus:border-qrMagenta focus:outline-none focus:ring-2 focus:ring-pink-200"
+            />
+          </div>
+
+          <div>
+            <label for="regPasswordField" class="block text-xs font-semibold text-slate-700 mb-1">
+              কাস্টম পাসওয়ার্ড (ন্যূনতম ৪ অক্ষর) <span class="text-rose-600">*</span>
+            </label>
+            <input
+              type="password"
+              id="regPasswordField"
+              minlength="4"
+              placeholder="আপনার পছন্দমতো পাসওয়ার্ড লিখুন"
+              required
+              class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-sm focus:border-qrMagenta focus:outline-none focus:ring-2 focus:ring-pink-200"
+            />
+          </div>
+
+          <!-- ৩-উপায়ে বাধ্যতামূলক সেলফি ভেরিফিকেশন -->
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-800">
+                বাধ্যতামূলক সেলফি ভেরিফিকেশন <span class="text-rose-600">*</span>
+              </span>
+              <span id="selfieStatusPill" class="rounded-full bg-amber-100 text-amber-800 px-2.5 py-0.5 text-[11px] font-bold">
+                ভেরিফাই হয়নি
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                id="startCameraBtn"
+                class="rounded-xl bg-slate-900 hover:bg-slate-800 text-white px-3 py-2 text-xs font-bold transition"
+              >
+                ক্যামেরা চালু করুন
+              </button>
+              <button
+                type="button"
+                id="captureCameraBtn"
+                class="hidden rounded-xl bg-qrMagenta hover:bg-qrCrimson text-white px-3 py-2 text-xs font-bold transition"
+              >
+                ক্যাপচার করুন
+              </button>
+              <label
+                for="selfieFileUploadInput"
+                class="cursor-pointer rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-800 px-3 py-2 text-xs font-bold transition"
+              >
+                ফাইল/গ্যালারি থেকে আপলোড
+              </label>
+              <input
+                type="file"
+                id="selfieFileUploadInput"
+                accept="image/*"
+                class="hidden"
+              />
+              <button
+                type="button"
+                id="instantSelfieVerifyBtn"
+                class="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 text-xs font-bold transition"
+              >
+                তাৎক্ষণিক সেলফি ভেরিফাই
+              </button>
+            </div>
+
+            <video
+              id="selfieVideoPreview"
+              autoplay
+              playsinline
+              muted
+              class="hidden w-full max-h-56 rounded-xl bg-slate-900 object-cover border border-slate-300"
+            ></video>
+            <canvas id="selfieCaptureCanvas" class="hidden"></canvas>
+
+            <div id="selfiePreviewBox" class="hidden flex items-center gap-3 rounded-xl bg-white border border-emerald-200 p-2.5">
+              <img
+                id="selfiePreviewImg"
+                alt="ভেরিফায়েড সেলফি"
+                class="h-14 w-14 rounded-xl object-cover border border-emerald-300 shrink-0"
+              />
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-emerald-800">সেলফি ভেরিফিকেশন সম্পন্ন</p>
+                <p id="selfieMethodCaption" class="text-[11px] text-slate-500 truncate"></p>
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            class="w-full rounded-xl bg-gradient-to-r from-qrMagenta to-qrEmerald hover:opacity-95 active:scale-[0.99] text-white font-bold py-3 text-sm shadow-sm transition"
+          >
+            অ্যাকাউন্ট তৈরি করুন
+          </button>
+        </form>
+      </div>
+
+      <!-- ডান পাশের তথ্য কার্ড -->
+      <div class="lg:col-span-5 rounded-3xl bg-white p-5 sm:p-7 shadow-xs border border-slate-200/90 flex flex-col justify-between space-y-5">
+        <div class="space-y-3">
+          <span class="inline-block rounded-full bg-pink-50 text-qrMagenta border border-pink-200 px-3 py-0.5 text-xs font-bold">
+            নিরাপদ ওয়ালেট ও কাজ
+          </span>
+          <h3 class="text-lg font-bold text-slate-900">কীভাবে ব্যবহার করবেন?</h3>
+          <ul class="space-y-2.5 text-xs sm:text-sm text-slate-600">
+            <li class="flex items-start gap-2">
+              <span class="font-bold text-qrMagenta">১.</span>
+              <span>১১ সংখ্যার নম্বর, পাসওয়ার্ড ও সেলফি দিয়ে আপনার ব্যক্তিগত ওয়ালেট অ্যাকাউন্ট খুলুন। অন্য কারও অ্যাকাউন্ট বাইরে থেকে দেখা যাবে না।</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="font-bold text-qrEmerald">২.</span>
+              <span><strong>ক্যাশ আউট</strong>, <strong>রিচার্জ</strong> ও <strong>পেমেন্ট</strong> করলে <strong>BANGLA QR</strong> কার্ড ওপেন হবে এবং সাথে সাথে ব্যালেন্স ও অ্যাডমিন এসএমএস আপডেট হবে।</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="font-bold text-slate-900">৩.</span>
+              <span>কাজের অপশনে YouTube ভিডিও বা ওয়েবসাইট যেকোনো জায়গা থেকে সহজেই ওপেন করে কাজ সম্পন্ন করতে পারবেন।</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 text-xs text-slate-600 space-y-1">
+          <p class="font-bold text-slate-800">ডেটা ও স্টোরেজ সুরক্ষা</p>
+          <p>আপনার অ্যাকাউন্ট, লেনদেন, কাজ ও চ্যাট <span class="font-mono font-semibold text-slate-800">IndexedDB + localStorage</span>-এ সংরক্ষিত থাকে।</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ৭. লগইনকৃত ব্যবহারকারীর প্রোফাইল, BANGLA QR অ্যাকশন, কাজের অপশন ও লেনদেন ইতিহাস -->
+    <section id="loggedInUserSection" aria-label="ব্যবহারকারীর প্রোফাইল ও ওয়ালেট" class="hidden space-y-5">
+      <div class="rounded-3xl bg-white p-5 sm:p-7 shadow-xs border border-slate-200/90 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200">
+          <div class="flex items-center gap-3.5 min-w-0">
+            <img
+              id="activeUserSelfieImg"
+              alt="ব্যবহারকারীর সেলফি"
+              class="h-14 w-14 rounded-2xl object-cover border-2 border-qrEmerald shrink-0"
+            />
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 id="activeUserNameText" class="text-lg sm:text-xl font-bold text-slate-900 truncate"></h2>
+                <span class="rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold">
+                  ভেরিফায়েড
+                </span>
+              </div>
+              <p id="activeUserMobileText" class="text-xs sm:text-sm font-mono text-slate-600 mt-0.5"></p>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between sm:justify-end gap-4">
+            <div class="text-left sm:text-right">
+              <p class="text-[11px] font-semibold text-slate-500">বর্তমান ব্যালেন্স</p>
+              <p id="activeUserBalanceText" class="text-xl sm:text-2xl font-bold font-mono text-qrMagenta">৳0.00</p>
+            </div>
+
+            <button
+              type="button"
+              id="logoutUserBtn"
+              class="rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 active:scale-[0.99] text-slate-800 font-bold px-3.5 py-2 text-xs transition shrink-0"
+            >
+              লগআউট
+            </button>
+          </div>
+        </div>
+
+        <!-- ৩টি মূল লেনদেন বাটন -->
+        <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
+          <button
+            type="button"
+            data-qr-action="cash_out"
+            class="qr-action-trigger rounded-2xl bg-rose-50 hover:bg-rose-100 active:scale-[0.99] border border-rose-200 p-3.5 sm:p-4 text-center transition"
+          >
+            <span class="block text-sm sm:text-base font-bold text-rose-700">ক্যাশ আউট</span>
+            <span class="block text-[11px] text-rose-600/80 mt-0.5">BANGLA QR কার্ড</span>
+          </button>
+
+          <button
+            type="button"
+            data-qr-action="recharge"
+            class="qr-action-trigger rounded-2xl bg-pink-50 hover:bg-pink-100 active:scale-[0.99] border border-pink-200 p-3.5 sm:p-4 text-center transition"
+          >
+            <span class="block text-sm sm:text-base font-bold text-qrMagenta">রিচার্জ</span>
+            <span class="block text-[11px] text-pink-700/80 mt-0.5">BANGLA QR কার্ড</span>
+          </button>
+
+          <button
+            type="button"
+            data-qr-action="payment"
+            class="qr-action-trigger rounded-2xl bg-emerald-50 hover:bg-emerald-100 active:scale-[0.99] border border-emerald-200 p-3.5 sm:p-4 text-center transition"
+          >
+            <span class="block text-sm sm:text-base font-bold text-qrEmerald">পেমেন্ট</span>
+            <span class="block text-[11px] text-emerald-700/80 mt-0.5">BANGLA QR কার্ড</span>
+          </button>
+        </div>
+
+        <!-- কাজের অপশন: YouTube লাইক/কমেন্ট রিওয়ার্ড + ওয়েবসাইট রিচ -->
+        <div class="rounded-2xl bg-slate-50 border border-slate-200/90 p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900">কাজের অপশন (YouTube ও ওয়েবসাইট)</h3>
+              <p class="text-xs text-slate-500">
+                যেকোনো লিংক সহজেই ওপেন করুন; লাইক-কমেন্টে সর্বোচ্চ <strong>১০০ টাকা</strong> পর্যন্ত রিওয়ার্ড বা ওয়েবসাইট রিচ কাজ সম্পন্ন করুন।
+              </p>
+            </div>
+            <span class="self-start sm:self-center rounded-full bg-white border border-slate-200 px-3 py-1 text-[11px] font-bold text-slate-700">
+              সর্বোচ্চ রিওয়ার্ড: ৳100
+            </span>
+          </div>
+
+          <!-- ইন-অ্যাপ প্রিভিউ ভিউয়ার -->
+          <div id="externalLinkViewerPanel" class="hidden rounded-2xl bg-white border border-slate-300 p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <p id="externalLinkViewerTitle" class="text-xs sm:text-sm font-bold text-slate-900 truncate"></p>
+              <div class="flex items-center gap-2">
+                <a
+                  id="externalLinkViewerDirectTab"
+                  href="#"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="rounded-lg bg-qrMagenta hover:bg-qrCrimson text-white px-3 py-1 text-xs font-bold transition"
+                >
+                  নতুন ট্যাবে ওপেন
+                </a>
+                <button
+                  type="button"
+                  id="closeExternalLinkViewerBtn"
+                  class="rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 text-xs font-bold transition"
+                >
+                  বন্ধ করুন
+                </button>
+              </div>
+            </div>
+            <iframe
+              id="externalLinkIframe"
+              src="about:blank"
+              class="w-full h-64 rounded-xl border border-slate-200 bg-slate-50"
+              referrerpolicy="no-referrer-when-downgrade"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen
+            ></iframe>
+            <p class="text-[11px] text-slate-500">
+              যদি কোনো ওয়েবসাইট বা ভিডিও ভেতরের ফ্রেমে না দেখায়, তবে উপরের <strong>নতুন ট্যাবে ওপেন</strong> বাটনে ক্লিক করে যেকোনো জায়গা থেকে সরাসরি ওপেন করুন।
+            </p>
+          </div>
+
+          <div id="userTasksList" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+        </div>
+
+        <!-- নিজের লেনদেন ইতিহাস -->
+        <div class="space-y-3">
+          <h3 class="text-sm sm:text-base font-bold text-slate-900">আমার লেনদেন ইতিহাস</h3>
+          <div id="activeUserTransactionsList" class="max-h-64 overflow-y-auto thin-scroll divide-y divide-slate-200/80 rounded-2xl border border-slate-200 bg-slate-50/50 px-4"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ৮. সবসময় খোলা চ্যাটিং বক্স (অটো সব অ্যাকাউন্টে vs নির্দিষ্ট ১১ ডিজিট নম্বরে) -->
+    <section
+      id="alwaysOpenChatSection"
+      aria-label="চ্যাটিং বক্স"
+      class="rounded-3xl bg-white p-5 sm:p-6 shadow-xs border border-slate-200/90 space-y-4"
+    >
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-200">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">চ্যাটিং বক্স</h2>
+            <span class="rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold">
+              সবসময় খোলা
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 mt-0.5">
+            অ্যাডমিন কমেন্ট/মেসেজ দিলে নম্বর উল্লেখ না করলে <strong>সব অ্যাকাউন্টে অটো</strong> যাবে; ১১ সংখ্যার নম্বর উল্লেখ করলে <strong>শুধুমাত্র সেই নম্বরের অ্যাকাউন্টেই</strong> যাবে।
+          </p>
+        </div>
+        <span id="chatCurrentViewerBadge" class="self-start sm:self-center rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700">
+          ভিজিটর ভিউ
+        </span>
+      </div>
+
+      <div id="chatMessagesFeed" class="h-72 overflow-y-auto thin-scroll rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-3"></div>
+
+      <form id="chatMessageForm" class="space-y-3">
+        <div id="adminChatTargetHelper" class="hidden rounded-xl bg-amber-50 border border-amber-200 p-3">
+          <label for="chatTargetMobileInput" class="block text-xs font-bold text-amber-950 mb-1">
+            নির্দিষ্ট প্রাপক নম্বর (ঐচ্ছিক — ১১ ডিজিট দিলে শুধু এই নম্বরে যাবে, ফাঁকা রাখলে সব অ্যাকাউন্টে অটো যাবে)
+          </label>
+          <input
+            type="tel"
+            id="chatTargetMobileInput"
+            inputmode="numeric"
+            maxlength="11"
+            placeholder="01XXXXXXXXX (ফাঁকা রাখলে সব অ্যাকাউন্টে যাবে)"
+            class="w-full sm:w-72 rounded-xl border border-amber-300 bg-white px-3 py-2 text-xs font-mono focus:border-slate-900 focus:outline-none"
+          />
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <input
+            type="text"
+            id="chatMessageTextInput"
+            placeholder="মেসেজ বা লাইক-কমেন্টের প্রমাণ লিখুন..."
+            class="flex-1 rounded-xl border border-slate-300 px-4 py-2.5 text-xs sm:text-sm focus:border-qrMagenta focus:outline-none focus:ring-2 focus:ring-pink-200"
+          />
+
+          <label
+            for="chatScreenshotInput"
+            class="cursor-pointer rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 px-3.5 py-2.5 text-xs font-bold text-center transition shrink-0"
+          >
+            স্ক্রিনশট যুক্ত করুন
+          </label>
+          <input type="file" id="chatScreenshotInput" accept="image/*" class="hidden" />
+
+          <button
+            type="submit"
+            class="rounded-xl bg-gradient-to-r from-qrMagenta to-qrEmerald hover:opacity-95 active:scale-[0.99] text-white font-bold px-5 py-2.5 text-xs sm:text-sm shadow-xs transition shrink-0"
+          >
+            পাঠান
+          </button>
+        </div>
+
+        <div id="chatScreenshotPreviewBar" class="hidden items-center justify-between gap-2 rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <img id="chatScreenshotPreviewImg" alt="স্ক্রিনশট প্রিভিউ" class="h-10 w-10 rounded-lg object-cover border border-emerald-300 shrink-0" />
+            <span id="chatScreenshotFileName" class="text-xs font-semibold text-emerald-900 truncate"></span>
+          </div>
+          <button
+            type="button"
+            id="clearChatScreenshotBtn"
+            class="rounded-lg bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 px-2.5 py-1 text-xs font-bold transition shrink-0"
+          >
+            বাদ দিন
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ৯. BANGLA QR পেমেন্ট ও লেনদেন মোডাল -->
+    <div
+      id="banglaQrModal"
+      class="hidden fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="banglaQrModalTitle"
+    >
+      <div class="w-full max-w-md rounded-3xl bg-white p-5 sm:p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[92vh] overflow-y-auto thin-scroll">
+        <div class="flex items-center justify-between gap-2">
+          <h2 id="banglaQrModalTitle" class="text-lg font-bold text-slate-900">BANGLA QR লেনদেন</h2>
+          <button
+            type="button"
+            id="closeBanglaQrModalBtn"
+            class="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 text-xs font-bold transition"
+          >
+            বন্ধ করুন
+          </button>
+        </div>
+
+        <div class="bangla-qr-card space-y-3">
+          <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
+            <div>
+              <p class="bangla-qr-brand text-sm">BANGLA QR</p>
+              <p id="qrActionSubtitleText" class="text-xs font-bold text-slate-700"></p>
+            </div>
+            <span class="rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 text-[10px] font-bold">
+              সক্রিয় QR
+            </span>
+          </div>
+
+          <div class="flex items-center gap-3.5">
+            <div class="bangla-qr-matrix shrink-0">
+              <div id="banglaQrMatrixGrid" class="grid grid-cols-7 gap-1 w-24 h-24"></div>
+            </div>
+            <div class="min-w-0 space-y-1">
+              <p id="qrHolderNameText" class="text-sm font-bold text-slate-900 truncate"></p>
+              <p id="qrHolderMobileText" class="text-xs font-mono font-semibold text-slate-600"></p>
+              <p id="qrHolderBalanceText" class="text-xs font-mono font-bold text-qrMagenta"></p>
+            </div>
+          </div>
+        </div>
+
+        <form id="banglaQrTransactionForm" class="space-y-3.5">
+          <div>
+            <span class="block text-xs font-semibold text-slate-700 mb-1.5">দ্রুত পরিমাণ নির্বাচন</span>
+            <div class="grid grid-cols-4 gap-2">
+              <button type="button" data-quick-amount="100" class="qr-quick-chip rounded-xl border border-slate-300 bg-slate-50 hover:bg-pink-50 hover:border-qrMagenta py-2 text-xs font-bold font-mono transition">৳100</button>
+              <button type="button" data-quick-amount="500" class="qr-quick-chip rounded-xl border border-slate-300 bg-slate-50 hover:bg-pink-50 hover:border-qrMagenta py-2 text-xs font-bold font-mono transition">৳500</button>
+              <button type="button" data-quick-amount="1000" class="qr-quick-chip rounded-xl border border-slate-300 bg-slate-50 hover:bg-pink-50 hover:border-qrMagenta py-2 text-xs font-bold font-mono transition">৳1,000</button>
+              <button type="button" data-quick-amount="2000" class="qr-quick-chip rounded-xl border border-slate-300 bg-slate-50 hover:bg-pink-50 hover:border-qrMagenta py-2 text-xs font-bold font-mono transition">৳2,000</button>
+            </div>
+          </div>
+
+          <div>
+            <label for="qrAmountInput" class="block text-xs font-semibold text-slate-700 mb-1">
+              পরিমাণ (৳) <span class="text-rose-600">*</span>
+            </label>
+            <input
+              type="number"
+              id="qrAmountInput"
+              min="1"
+              step="0.01"
+              placeholder="পরিমাণ লিখুন"
+              required
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono focus:border-qrMagenta focus:outline-none focus:ring-2 focus:ring-pink-200"
+            />
+          </div>
+
+          <div>
+            <label for="qrReferenceInput" class="block text-xs font-semibold text-slate-700 mb-1">
+              রেফারেন্স / নম্বর বা মার্চেন্ট তথ্য (ঐচ্ছিক)
+            </label>
+            <input
+              type="text"
+              id="qrReferenceInput"
+              placeholder="যেমন: মোবাইল রিচার্জ / মার্চেন্ট পেমেন্ট"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm focus:border-qrMagenta focus:outline-none"
+            />
+          </div>
+
+          <button
+            type="submit"
+            id="banglaQrConfirmBtn"
+            class="w-full rounded-xl bg-gradient-to-r from-qrMagenta to-qrEmerald hover:opacity-95 active:scale-[0.99] text-white font-bold py-3 text-sm shadow-sm transition"
+          >
+            নিশ্চিত করুন
+          </button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      const ADMIN_PASSCODE = '017259610';
+      const ADMIN_MASKED_LABEL = 'হাইড (গোপন)';
+      const STORAGE_KEY = 'bqr_mobile_wallet_state_v1';
+      const DB_NAME = 'BqrMobileWalletDB';
+      const DB_STORE = 'wallet_store';
+
+      const defaultState = {
+        users: [],
+        activeUserMobile: null,
+        adminUnlocked: false,
+        smsList: [],
+        smsFilter: 'all',
+        tasks: [
+          {
+            id: 'task_yt_default',
+            type: 'youtube',
+            title: 'YouTube ভিডিও দেখে লাইক ও কমেন্ট করুন',
+            url: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
+            financeMode: 'reward',
+            amount: 100,
+            note: 'ভিডিওটি ওপেন করে লাইক ও কমেন্ট দিন এবং কমেন্টের স্ক্রিনশট নিচের চ্যাটিং বক্সে পাঠান। সর্বোচ্চ ১০০ টাকা রিওয়ার্ড প্রযোজ্য।',
+            completedBy: [],
+          },
+          {
+            id: 'task_web_default',
+            type: 'website',
+            title: 'ওয়েবসাইট ভিজিট ও রিচ কাজ',
+            url: 'https://example.com',
+            financeMode: 'reward',
+            amount: 20,
+            note: 'ওয়েবসাইটটি ওপেন করে ভিজিট সম্পন্ন করুন।',
+            completedBy: [],
+          },
+        ],
+        chatMessages: [
+          {
+            id: 'chat_welcome_1',
+            senderRole: 'admin',
+            senderName: 'অ্যাডমিন',
+            senderMobile: ADMIN_MASKED_LABEL,
+            targetMobile: null,
+            text: 'স্বাগতম! অ্যাডমিন হিসেবে কোনো নম্বর না দিলে মেসেজ সব অ্যাকাউন্টে অটো যাবে, আর ১১ সংখ্যার নম্বর দিলে শুধু সেই নম্বরে যাবে।',
+            screenshotDataUrl: '',
+            createdAt: new Date().toISOString(),
+          },
+        ],
+      };
+
+      let appState = structuredClone(defaultState);
+      let tempSelfieDataUrl = '';
+      let tempSelfieMethod = '';
+      let cameraStream = null;
+      let tempChatScreenshotUrl = '';
+      let tempChatScreenshotName = '';
+      let activeQrAction = 'cash_out';
+
+      const $ = (id) => document.getElementById(id);
+
+      function formatBdt(amount) {
+        const num = Number(amount) || 0;
+        return '৳' + num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function formatTimeBn(isoString) {
+        try {
+          return new Date(isoString).toLocaleString('bn-BD', {
+            day: '2-digit',
+            month: 'short',
+            hour: '2-digit',
+            minute: '2-digit',
+          });
+        } catch (_) {
+          return isoString || '';
+        }
+      }
+
+      function normalizeBangladeshiMobile(raw) {
+        const digits = String(raw || '').replace(/\D/g, '');
+        return /^01\d{9}$/.test(digits) ? digits : null;
+      }
+
+      function normalizeExternalUrl(rawUrl) {
+        let cleaned = String(rawUrl || '').trim();
+        if (!cleaned) return '';
+        if (!/^https?:\/\//i.test(cleaned)) {
+          cleaned = 'https://' + cleaned;
+        }
+        const ytShort = cleaned.match(/^https?:\/\/(?:www\.)?youtu\.be\/([A-Za-z0-9_-]{6,})/i);
+        if (ytShort) {
+          return 'https://www.youtube.com/watch?v=' + ytShort[1];
+        }
+        const ytShorts = cleaned.match(/^https?:\/\/(?:www\.|m\.)?youtube\.com\/shorts\/([A-Za-z0-9_-]{6,})/i);
+        if (ytShorts) {
+          return 'https://www.youtube.com/watch?v=' + ytShorts[1];
+        }
+        return cleaned;
+      }
+
+      function extractYoutubeEmbedUrl(url) {
+        const match = String(url || '').match(
+          /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/i
+        );
+        return match ? 'https://www.youtube.com/embed/' + match[1] : '';
+      }
+
+      function showBanner(message, tone = 'info') {
+        const banner = $('appFeedbackBanner');
+        const styles = {
+          success: 'bg-emerald-50 text-emerald-900 border-emerald-300',
+          error: 'bg-rose-50 text-rose-900 border-rose-300',
+          info: 'bg-sky-50 text-sky-900 border-sky-300',
+        };
+        banner.className = `rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold border shadow-xs ${styles[tone] || styles.info}`;
+        banner.textContent = message;
+        banner.classList.remove('hidden');
+      }
+
+      function openIndexedDb() {
+        return new Promise((resolve) => {
+          if (!('indexedDB' in window)) return resolve(null);
+          try {
+            const req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = () => {
+              const db = req.result;
+              if (!db.objectStoreNames.contains(DB_STORE)) {
+                db.createObjectStore(DB_STORE);
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+          } catch (_) {
+            resolve(null);
+          }
+        });
+      }
+
+      async function saveToIndexedDb(serialized) {
+        const db = await openIndexedDb();
+        if (!db) return false;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(DB_STORE, 'readwrite');
+            tx.objectStore(DB_STORE).put(serialized, STORAGE_KEY);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          } catch (_) {
+            resolve(false);
+          }
+        });
+      }
+
+      async function loadFromIndexedDb() {
+        const db = await openIndexedDb();
+        if (!db) return null;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction(DB_STORE, 'readonly');
+            const req = tx.objectStore(DB_STORE).get(STORAGE_KEY);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => resolve(null);
+          } catch (_) {
+            resolve(null);
+          }
+        });
+      }
+
+      function mergeLoadedState(rawObj) {
+        if (!rawObj || typeof rawObj !== 'object') return structuredClone(defaultState);
+        return {
+          users: Array.isArray(rawObj.users) ? rawObj.users : [],
+          activeUserMobile: rawObj.activeUserMobile || null,
+          adminUnlocked: Boolean(rawObj.adminUnlocked),
+          smsList: Array.isArray(rawObj.smsList) ? rawObj.smsList : [],
+          smsFilter: rawObj.smsFilter || 'all',
+          tasks: Array.isArray(rawObj.tasks) && rawObj.tasks.length ? rawObj.tasks : structuredClone(defaultState.tasks),
+          chatMessages: Array.isArray(rawObj.chatMessages) ? rawObj.chatMessages : structuredClone(defaultState.chatMessages),
+        };
+      }
+
+      async function persistAllState() {
+        const serialized = JSON.stringify(appState);
+        try {
+          localStorage.setItem(STORAGE_KEY, serialized);
+        } catch (_) {}
+        await saveToIndexedDb(serialized);
+        updateStorageTelemetry(serialized.length);
+      }
+
+      function updateStorageTelemetry(byteLength = 0) {
+        const kb = Math.max(1, Math.round((byteLength || JSON.stringify(appState).length) / 1024));
+        $('storageTelemetryLabel').textContent = `সংরক্ষিত ডেটা: ${kb} KB • বরাদ্দ: ১০০+ GB`;
+        $('adminStorageDetailText').textContent =
+          `অ্যাকাউন্ট: ${appState.users.length} | এসএমএস: ${appState.smsList.length} | চ্যাট: ${appState.chatMessages.length} | ব্যবহার: ${kb} KB / ১০০+ GB`;
+      }
+
+      function createDefaultSelfieDataUrl(labelText) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 160;
+        canvas.height = 160;
+        const ctx = canvas.getContext('2d');
+        const grad = ctx.createLinearGradient(0, 0, 160, 160);
+        grad.addColorStop(0, '#E2136E');
+        grad.addColorStop(1, '#0E9F6E');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 160, 160);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(80, 60, 26, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(80, 118, 40, 26, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(10, 134, 140, 20);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(labelText || 'VERIFIED', 80, 148);
+        return canvas.toDataURL('image/png');
+      }
+
+      function pushAdminSms({ category, title, mobile, amount, note }) {
+        const entry = {
+          id: 'sms_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          category,
+          title,
+          mobile: mobile || ADMIN_MASKED_LABEL,
+          amount: Number(amount) || 0,
+          note: note || '',
+          createdAt: new Date().toISOString(),
+          unread: true,
+        };
+        appState.smsList.unshift(entry);
+        renderSmsBarAndInbox();
+      }
+
+      function getActiveUser() {
+        if (!appState.activeUserMobile) return null;
+        return appState.users.find((u) => u.mobile === appState.activeUserMobile) || null;
+      }
+
+      function renderSmsBarAndInbox() {
+        const list = appState.smsList;
+        const unreadCount = list.filter((s) => s.unread).length;
+        $('adminUnreadCountBadge').textContent = `${unreadCount} নতুন`;
+        $('adminSmsInboxSection').classList.toggle('hidden', !appState.adminUnlocked);
+
+        if (list.length > 0) {
+          const latest = list[0];
+          $('liveAdminSmsHeadline').textContent =
+            `${latest.title} • নম্বর: ${latest.mobile}${latest.amount > 0 ? ' • ' + formatBdt(latest.amount) : ''}`;
+          $('liveAdminSmsSubline').textContent =
+            `অ্যাডমিন নম্বর: ${ADMIN_MASKED_LABEL} • মোট এসএমএস: ${list.length} • ${formatTimeBn(latest.createdAt)}`;
+        } else {
+          $('liveAdminSmsHeadline').textContent =
+            'এখনো কোনো এসএমএস আসেনি। ক্যাশ ইন, ক্যাশ আউট, রিচার্জ, পেমেন্ট বা কাজ করলে এখানে এসএমএস দেখা যাবে।';
+          $('liveAdminSmsSubline').textContent = `অ্যাডমিন নম্বর: ${ADMIN_MASKED_LABEL} • মোট এসএমএস: 0`;
+        }
+
+        const filterButtons = document.querySelectorAll('.sms-filter-btn');
+        filterButtons.forEach((btn) => {
+          const isActive = btn.dataset.smsFilter === appState.smsFilter;
+          btn.className = isActive
+            ? 'sms-filter-btn rounded-xl px-3 py-1.5 text-xs font-bold transition bg-slate-900 text-white'
+            : 'sms-filter-btn rounded-xl px-3 py-1.5 text-xs font-bold transition bg-white text-slate-700 border border-slate-300 hover:bg-slate-100';
+        });
+
+        const filtered = appState.smsFilter === 'all'
+          ? list
+          : list.filter((item) => item.category === appState.smsFilter);
+
+        const feed = $('adminSmsInboxFeed');
+        if (!filtered.length) {
+          feed.innerHTML = `<p class="py-8 text-center text-xs text-slate-500">এই ক্যাটাগরিতে কোনো এসএমএস পাওয়া যায়নি।</p>`;
+          return;
+        }
+
+        feed.innerHTML = filtered
+          .map(
+            (item) => `
+          <div class="py-3 flex items-start justify-between gap-3">
+            <div class="min-w-0 space-y-0.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs sm:text-sm font-bold text-slate-900">${escapeHtml(item.title)}</span>
+                ${item.unread ? '<span class="rounded-full bg-amber-100 text-amber-800 px-2 py-0.5 text-[10px] font-bold">নতুন</span>' : ''}
+              </div>
+              <p class="text-xs font-mono text-slate-600">নম্বর: ${escapeHtml(item.mobile)}</p>
+              ${item.note ? `<p class="text-xs text-slate-500">${escapeHtml(item.note)}</p>` : ''}
+            </div>
+            <div class="text-right shrink-0">
+              ${item.amount > 0 ? `<p class="text-xs sm:text-sm font-bold font-mono text-qrMagenta">${formatBdt(item.amount)}</p>` : ''}
+              <p class="text-[11px] text-slate-400">${formatTimeBn(item.createdAt)}</p>
+            </div>
+          </div>
+        `
+          )
+          .join('');
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function renderAdminPanel() {
+        $('adminDashboardSection').classList.toggle('hidden', !appState.adminUnlocked);
+        $('adminChatTargetHelper').classList.toggle('hidden', !appState.adminUnlocked);
+        if (!appState.adminUnlocked) return;
+
+        $('adminUserCountText').textContent = String(appState.users.length);
+
+        const selectEl = $('adminCashInUserSelect');
+        if (!appState.users.length) {
+          selectEl.innerHTML = `<option value="">কোনো ব্যবহারকারী নেই</option>`;
+        } else {
+          selectEl.innerHTML = appState.users
+            .map((u) => `<option value="${escapeHtml(u.mobile)}">${escapeHtml(u.name)} (${escapeHtml(u.mobile)})</option>`)
+            .join('');
+          if (!$('adminCashInMobileInput').value && appState.users[0]) {
+            $('adminCashInMobileInput').value = appState.users[0].mobile;
+          }
+        }
+
+        const grid = $('adminUsersGrid');
+        if (!appState.users.length) {
+          grid.innerHTML = `<div class="col-span-full rounded-2xl border border-slate-200 bg-slate-50 p-6 text-center text-xs text-slate-500">এখনো কোনো ব্যবহারকারী নিবন্ধিত হননি।</div>`;
+        } else {
+          grid.innerHTML = appState.users
+            .map((u) => {
+              const lastTx = Array.isArray(u.transactions) && u.transactions.length ? u.transactions[0] : null;
+              return `
+              <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+                <div class="flex items-center gap-3">
+                  <img src="${u.selfieDataUrl}" alt="${escapeHtml(u.name)}" class="h-12 w-12 rounded-xl object-cover border border-slate-300 shrink-0" />
+                  <div class="min-w-0">
+                    <p class="text-sm font-bold text-slate-900 truncate">${escapeHtml(u.name)}</p>
+                    <p class="text-xs font-mono text-slate-600">${escapeHtml(u.mobile)}</p>
+                  </div>
+                </div>
+                <div class="flex items-center justify-between border-t border-slate-200 pt-2.5">
+                  <span class="text-xs text-slate-500">ব্যালেন্স</span>
+                  <span class="text-sm font-bold font-mono text-qrEmerald">${formatBdt(u.balance)}</span>
+                </div>
+                <p class="text-[11px] text-slate-500 truncate">
+                  সর্বশেষ লেনদেন: ${lastTx ? `${escapeHtml(lastTx.label)} (${formatBdt(lastTx.amount)})` : 'নেই'}
+                </p>
+              </div>
+            `;
+            })
+            .join('');
+        }
+
+        renderSmsBarAndInbox();
+      }
+
+      function renderTasksList() {
+        const container = $('userTasksList');
+        const activeUser = getActiveUser();
+
+        container.innerHTML = appState.tasks
+          .map((task) => {
+            const safeUrl = normalizeExternalUrl(task.url);
+            const isReward = task.financeMode === 'reward';
+            const alreadyDone = activeUser && Array.isArray(task.completedBy) && task.completedBy.includes(activeUser.mobile);
+            const badgeText = task.type === 'youtube' ? 'YouTube কাজ' : 'ওয়েবসাইট রিচ';
+            const financeText = isReward
+              ? `রিওয়ার্ড: ${formatBdt(task.amount)} (সর্বোচ্চ ৳100)`
+              : `চার্জ/ফি: ${formatBdt(task.amount)}`;
+
+            return `
+            <div class="rounded-2xl bg-white border border-slate-200 p-4 space-y-3 flex flex-col justify-between">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <span class="rounded-full ${task.type === 'youtube' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-sky-50 text-sky-700 border-sky-200'} border px-2.5 py-0.5 text-[11px] font-bold">
+                    ${badgeText}
+                  </span>
+                  <span class="rounded-full ${isReward ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'} border px-2.5 py-0.5 text-[11px] font-bold font-mono">
+                    ${financeText}
+                  </span>
+                </div>
+                <h4 class="text-sm font-bold text-slate-900">${escapeHtml(task.title)}</h4>
+                ${task.note ? `<p class="text-xs text-slate-600">${escapeHtml(task.note)}</p>` : ''}
+                <p class="text-[11px] font-mono text-slate-500 break-all">${escapeHtml(safeUrl)}</p>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+                <a
+                  href="${escapeHtml(safeUrl)}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="rounded-xl bg-slate-900 hover:bg-slate-800 text-white px-3 py-2 text-xs font-bold transition"
+                >
+                  নতুন ট্যাবে ওপেন
+                </a>
+                <button
+                  type="button"
+                  data-preview-task-id="${escapeHtml(task.id)}"
+                  class="task-preview-btn rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 px-3 py-2 text-xs font-bold transition"
+                >
+                  ভেতরে প্রিভিউ
+                </button>
+                <button
+                  type="button"
+                  data-copy-url="${escapeHtml(safeUrl)}"
+                  class="task-copy-btn rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 px-3 py-2 text-xs font-bold transition"
+                >
+                  লিংক কপি
+                </button>
+                <button
+                  type="button"
+                  data-complete-task-id="${escapeHtml(task.id)}"
+                  ${alreadyDone ? 'disabled' : ''}
+                  class="task-complete-btn ml-auto rounded-xl ${
+                    alreadyDone
+                      ? 'bg-slate-200 text-slate-500 cursor-not-allowed'
+                      : isReward
+                      ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                      : 'bg-qrMagenta hover:bg-qrCrimson text-white'
+                  } px-3.5 py-2 text-xs font-bold transition"
+                >
+                  ${alreadyDone ? 'সম্পন্ন হয়েছে' : isReward ? 'কাজ সম্পন্ন ও রিওয়ার্ড' : 'চার্জ দিয়ে সম্পন্ন'}
+                </button>
+              </div>
+            </div>
+          `;
+          })
+          .join('');
+      }
+
+      function renderUserSection() {
+        const activeUser = getActiveUser();
+        $('authGatewaySection').classList.toggle('hidden', Boolean(activeUser));
+        $('loggedInUserSection').classList.toggle('hidden', !activeUser);
+
+        if (!activeUser) {
+          $('chatCurrentViewerBadge').textContent = appState.adminUnlocked ? 'অ্যাডমিন ভিউ' : 'ভিজিটর ভিউ';
+          return;
+        }
+
+        $('chatCurrentViewerBadge').textContent = `${activeUser.name} (${activeUser.mobile})`;
+        $('activeUserSelfieImg').src = activeUser.selfieDataUrl;
+        $('activeUserNameText').textContent = activeUser.name;
+        $('activeUserMobileText').textContent = activeUser.mobile;
+        $('activeUserBalanceText').textContent = formatBdt(activeUser.balance);
+
+        renderTasksList();
+
+        const txList = $('activeUserTransactionsList');
+        const txs = Array.isArray(activeUser.transactions) ? activeUser.transactions : [];
+        if (!txs.length) {
+          txList.innerHTML = `<p class="py-6 text-center text-xs text-slate-500">এখনো কোনো লেনদেন হয়নি।</p>`;
+        } else {
+          txList.innerHTML = txs
+            .map(
+              (tx) => `
+            <div class="py-3 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <p class="text-xs sm:text-sm font-bold text-slate-800 truncate">${escapeHtml(tx.label)}</p>
+                <p class="text-[11px] text-slate-400">${formatTimeBn(tx.createdAt)}</p>
+              </div>
+              <span class="text-xs sm:text-sm font-bold font-mono shrink-0 ${tx.direction === 'credit' ? 'text-emerald-600' : 'text-rose-600'}">
+                ${tx.direction === 'credit' ? '+' : '-'}${formatBdt(tx.amount)}
+              </span>
+            </div>
+          `
+            )
+            .join('');
+        }
+      }
+
+      function renderChatFeed() {
+        const activeUser = getActiveUser();
+        const isAdmin = appState.adminUnlocked;
+        const feed = $('chatMessagesFeed');
+
+        const visibleMessages = appState.chatMessages.filter((msg) => {
+          if (isAdmin) return true;
+          if (!msg.targetMobile) return true;
+          return activeUser && activeUser.mobile === msg.targetMobile;
+        });
+
+        if (!visibleMessages.length) {
+          feed.innerHTML = `<p class="py-10 text-center text-xs text-slate-500">এখনো কোনো চ্যাট বার্তা নেই।</p>`;
+          return;
+        }
+
+        feed.innerHTML = visibleMessages
+          .map((msg) => {
+            const isTargetSpecific = Boolean(msg.targetMobile);
+            const badge = isTargetSpecific
+              ? `<span class="rounded-full bg-amber-100 text-amber-800 px-2 py-0.5 text-[10px] font-bold font-mono">শুধু: ${escapeHtml(msg.targetMobile)}</span>`
+              : `<span class="rounded-full bg-emerald-100 text-emerald-800 px-2 py-0.5 text-[10px] font-bold">সব অ্যাকাউন্টে অটো</span>`;
+
+            return `
+            <div class="rounded-2xl bg-white border border-slate-200/90 p-3 space-y-1.5 shadow-2xs">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-bold text-slate-900">${escapeHtml(msg.senderName)}</span>
+                  <span class="text-[11px] font-mono text-slate-500">${escapeHtml(msg.senderMobile)}</span>
+                  ${msg.senderRole === 'admin' ? badge : ''}
+                </div>
+                <span class="text-[11px] text-slate-400">${formatTimeBn(msg.createdAt)}</span>
+              </div>
+              ${msg.text ? `<p class="text-xs sm:text-sm text-slate-700 whitespace-pre-line">${escapeHtml(msg.text)}</p>` : ''}
+              ${
+                msg.screenshotDataUrl
+                  ? `<img src="${msg.screenshotDataUrl}" alt="সংযুক্ত স্ক্রিনশট" class="max-h-48 rounded-xl border border-slate-200 object-contain bg-slate-50" />`
+                  : ''
+              }
+            </div>
+          `;
+          })
+          .join('');
+
+        feed.scrollTop = feed.scrollHeight;
+      }
+
+      function renderBanglaQrMatrix() {
+        const grid = $('banglaQrMatrixGrid');
+        const cells = [];
+        for (let i = 0; i < 49; i++) {
+          const filled = (i * 7 + (activeQrAction.length * 3)) % 2 === 0 || i < 7 || i > 41 || i % 7 === 0 || i % 7 === 6;
+          cells.push(
+            `<span class="block rounded-[2px] ${filled ? 'bg-slate-900' : 'bg-transparent'}"></span>`
+          );
+        }
+        grid.innerHTML = cells.join('');
+      }
+
+      function openBanglaQrModal(actionType) {
+        const user = getActiveUser();
+        if (!user) {
+          showBanner('লেনদেন করতে আগে নিজের অ্যাকাউন্টে লগইন করুন।', 'error');
+          return;
+        }
+        activeQrAction = actionType;
+        const labels = {
+          cash_out: { title: 'ক্যাশ আউট (BANGLA QR)', sub: 'ক্যাশ আউট পেমেন্ট কার্ড', btn: 'ক্যাশ আউট নিশ্চিত করুন' },
+          recharge: { title: 'মোবাইল রিচার্জ (BANGLA QR)', sub: 'রিচার্জ পেমেন্ট কার্ড', btn: 'রিচার্জ নিশ্চিত করুন' },
+          payment: { title: 'পেমেন্ট (BANGLA QR)', sub: 'মার্চেন্ট পেমেন্ট কার্ড', btn: 'পেমেন্ট নিশ্চিত করুন' },
+        };
+        const cfg = labels[actionType] || labels.cash_out;
+        $('banglaQrModalTitle').textContent = cfg.title;
+        $('qrActionSubtitleText').textContent = cfg.sub;
+        $('banglaQrConfirmBtn').textContent = cfg.btn;
+        $('qrHolderNameText').textContent = user.name;
+        $('qrHolderMobileText').textContent = user.mobile;
+        $('qrHolderBalanceText').textContent = `ব্যালেন্স: ${formatBdt(user.balance)}`;
+        $('qrAmountInput').value = '';
+        $('qrReferenceInput').value = '';
+        renderBanglaQrMatrix();
+        $('banglaQrModal').classList.remove('hidden');
+      }
+
+      function stopCameraStream() {
+        if (cameraStream) {
+          cameraStream.getTracks().forEach((t) => t.stop());
+          cameraStream = null;
+        }
+        $('selfieVideoPreview').classList.add('hidden');
+        $('captureCameraBtn').classList.add('hidden');
+      }
+
+      function setVerifiedSelfie(dataUrl, methodCaption) {
+        tempSelfieDataUrl = dataUrl;
+        tempSelfieMethod = methodCaption;
+        $('selfieStatusPill').textContent = 'ভেরিফায়েড';
+        $('selfieStatusPill').className = 'rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-[11px] font-bold';
+        $('selfiePreviewImg').src = dataUrl;
+        $('selfieMethodCaption').textContent = methodCaption;
+        $('selfiePreviewBox').classList.remove('hidden');
+      }
+
+      // ইভেন্ট লিসেনারসমূহ
+      $('openAdminPanelBtn').addEventListener('click', () => {
+        if (appState.adminUnlocked) {
+          renderAdminPanel();
+          return;
+        }
+        $('adminPasswordInput').value = '';
+        $('adminAuthErrorMsg').classList.add('hidden');
+        $('adminAuthModal').classList.remove('hidden');
+        $('adminPasswordInput').focus();
+      });
+
+      $('closeAdminAuthModalBtn').addEventListener('click', () => {
+        $('adminAuthModal').classList.add('hidden');
+      });
+
+      $('adminAuthForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const pass = $('adminPasswordInput').value.trim();
+        if (pass !== ADMIN_PASSCODE) {
+          $('adminAuthErrorMsg').classList.remove('hidden');
+          return;
+        }
+        appState.adminUnlocked = true;
+        $('adminAuthModal').classList.add('hidden');
+        await persistAllState();
+        renderAdminPanel();
+        renderChatFeed();
+        showBanner('অ্যাডমিন প্যানেল আনলক হয়েছে।', 'success');
+      });
+
+      $('lockAdminPanelBtn').addEventListener('click', async () => {
+        appState.adminUnlocked = false;
+        await persistAllState();
+        renderAdminPanel();
+        renderChatFeed();
+        showBanner('অ্যাডমিন প্যানেল লক করা হয়েছে।', 'info');
+      });
+
+      $('openInboxFromSmsBarBtn').addEventListener('click', () => {
+        if (!appState.adminUnlocked) {
+          $('adminPasswordInput').value = '';
+          $('adminAuthErrorMsg').classList.add('hidden');
+          $('adminAuthModal').classList.remove('hidden');
+          return;
+        }
+        appState.smsList.forEach((s) => (s.unread = false));
+        persistAllState();
+        renderSmsBarAndInbox();
+        $('adminSmsInboxSection').scrollIntoView({ behavior: 'smooth' });
+      });
+
+      $('adminSmsFilterBar').addEventListener('click', (e) => {
+        const btn = e.target.closest('.sms-filter-btn');
+        if (!btn) return;
+        appState.smsFilter = btn.dataset.smsFilter || 'all';
+        renderSmsBarAndInbox();
+      });
+
+      $('adminCashInUserSelect').addEventListener('change', (e) => {
+        if (e.target.value) {
+          $('adminCashInMobileInput').value = e.target.value;
+        }
+      });
+
+      $('adminCashInForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const mobile = normalizeBangladeshiMobile($('adminCashInMobileInput').value);
+        const amount = Number($('adminCashInAmountInput').value);
+        if (!mobile) {
+          showBanner('সঠিক ১১ সংখ্যার মোবাইল নম্বর (01XXXXXXXXX) দিন।', 'error');
+          return;
+        }
+        if (!(amount > 0)) {
+          showBanner('ক্যাশ ইন পরিমাণ ০-এর বেশি হতে হবে।', 'error');
+          return;
+        }
+        const targetUser = appState.users.find((u) => u.mobile === mobile);
+        if (!targetUser) {
+          showBanner('এই ১১ সংখ্যার নম্বরে কোনো নিবন্ধিত অ্যাকাউন্ট পাওয়া যায়নি।', 'error');
+          return;
+        }
+
+        targetUser.balance = Number(((Number(targetUser.balance) || 0) + amount).toFixed(2));
+        targetUser.transactions = Array.isArray(targetUser.transactions) ? targetUser.transactions : [];
+        targetUser.transactions.unshift({
+          id: 'tx_' + Date.now(),
+          type: 'cash_in',
+          label: 'অ্যাডমিন ক্যাশ ইন',
+          amount,
+          direction: 'credit',
+          createdAt: new Date().toISOString(),
+        });
+
+        pushAdminSms({
+          category: 'cash_in',
+          title: `ক্যাশ ইন সম্পন্ন (${targetUser.name})`,
+          mobile,
+          amount,
+          note: `নতুন ব্যালেন্স: ${formatBdt(targetUser.balance)}`,
+        });
+
+        $('adminCashInAmountInput').value = '';
+        await persistAllState();
+        renderAdminPanel();
+        renderUserSection();
+        showBanner(`${targetUser.name} (${mobile}) এর অ্যাকাউন্টে ${formatBdt(amount)} ক্যাশ ইন করা হয়েছে।`, 'success');
+      });
+
+      $('adminTaskSetupForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const type = $('adminTaskTypeInput').value;
+        const title = $('adminTaskTitleInput').value.trim();
+        const rawUrl = $('adminTaskUrlInput').value.trim();
+        const financeMode = $('adminTaskFinanceModeInput').value;
+        let amount = Number($('adminTaskAmountInput').value);
+        const note = $('adminTaskNoteInput').value.trim();
+
+        const normalizedUrl = normalizeExternalUrl(rawUrl);
+        if (!title || !normalizedUrl) {
+          showBanner('কাজের শিরোনাম ও সঠিক লিংক দিন।', 'error');
+          return;
+        }
+        if (!(amount > 0)) {
+          showBanner('টাকার পরিমাণ ০-এর বেশি হতে হবে।', 'error');
+          return;
+        }
+        if (type === 'youtube' && financeMode === 'reward' && amount > 100) {
+          amount = 100;
+        }
+
+        appState.tasks.unshift({
+          id: 'task_' + Date.now(),
+          type,
+          title,
+          url: normalizedUrl,
+          financeMode,
+          amount,
+          note,
+          completedBy: [],
+        });
+
+        $('adminTaskTitleInput').value = '';
+        $('adminTaskUrlInput').value = '';
+        $('adminTaskNoteInput').value = '';
+
+        await persistAllState();
+        renderTasksList();
+        showBanner('নতুন কাজ যুক্ত করা হয়েছে এবং যেকোনো জায়গা থেকে ওপেন করার লিংক প্রস্তুত।', 'success');
+      });
+
+      $('adminBackupDownloadBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `bangla-qr-wallet-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showBanner('ব্যাকআপ JSON ফাইল ডাউনলোড করা হয়েছে।', 'success');
+      });
+
+      $('adminBackupRestoreBtn').addEventListener('click', () => {
+        $('adminBackupFileInput').click();
+      });
+
+      $('adminBackupFileInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || '{}'));
+            appState = mergeLoadedState(parsed);
+            await persistAllState();
+            renderAdminPanel();
+            renderUserSection();
+            renderChatFeed();
+            renderSmsBarAndInbox();
+            showBanner('ব্যাকআপ ডেটা সফলভাবে রিস্টোর করা হয়েছে।', 'success');
+          } catch (_) {
+            showBanner('সঠিক ব্যাকআপ JSON ফাইল নির্বাচন করুন।', 'error');
+          }
+          e.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      // ট্যাব লগইন / নতুন অ্যাকাউন্ট
+      $('tabLoginBtn').addEventListener('click', () => {
+        $('tabLoginBtn').className = 'rounded-xl py-2.5 text-xs sm:text-sm font-bold transition bg-white text-qrMagenta shadow-xs';
+        $('tabRegisterBtn').className = 'rounded-xl py-2.5 text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900';
+        $('loginAccountForm').classList.remove('hidden');
+        $('registerAccountForm').classList.add('hidden');
+        stopCameraStream();
+      });
+
+      $('tabRegisterBtn').addEventListener('click', () => {
+        $('tabRegisterBtn').className = 'rounded-xl py-2.5 text-xs sm:text-sm font-bold transition bg-white text-qrMagenta shadow-xs';
+        $('tabLoginBtn').className = 'rounded-xl py-2.5 text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900';
+        $('registerAccountForm').classList.remove('hidden');
+        $('loginAccountForm').classList.add('hidden');
+      });
+
+      $('startCameraBtn').addEventListener('click', async () => {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showBanner('এই ডিভাইসে লাইভ ক্যামেরা পাওয়া যায়নি; ফাইল আপলোড বা তাৎক্ষণিক সেলফি ভেরিফাই ব্যবহার করুন।', 'info');
+          return;
+        }
+        try {
+          stopCameraStream();
+          cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+          const video = $('selfieVideoPreview');
+          video.srcObject = cameraStream;
+          video.classList.remove('hidden');
+          $('captureCameraBtn').classList.remove('hidden');
+        } catch (_) {
+          showBanner('ক্যামেরা অনুমোদন পাওয়া যায়নি; ফাইল আপলোড বা তাৎক্ষণিক সেলফি ভেরিফাই ব্যবহার করুন।', 'info');
+        }
+      });
+
+      $('captureCameraBtn').addEventListener('click', () => {
+        const video = $('selfieVideoPreview');
+        const canvas = $('selfieCaptureCanvas');
+        canvas.width = video.videoWidth || 320;
+        canvas.height = video.videoHeight || 240;
+        canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+        setVerifiedSelfie(canvas.toDataURL('image/png'), 'লাইভ ক্যামেরা থেকে ক্যাপচারকৃত সেলফি');
+        stopCameraStream();
+      });
+
+      $('selfieFileUploadInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          setVerifiedSelfie(String(reader.result), `ফাইল/গ্যালারি: ${file.name}`);
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+
+      $('instantSelfieVerifyBtn').addEventListener('click', () => {
+        const namePart = ($('regFullNameField').value.trim().split(' ')[0] || 'SELFIE').toUpperCase();
+        setVerifiedSelfie(createDefaultSelfieDataUrl(namePart), 'তাৎক্ষণিক সেলফি ভেরিফিকেশন সম্পন্ন');
+      });
+
+      $('registerAccountForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = $('regFullNameField').value.trim();
+        const mobile = normalizeBangladeshiMobile($('regMobileField').value);
+        const password = $('regPasswordField').value;
+
+        if (!name) {
+          showBanner('আপনার পূর্ণ নাম লিখুন।', 'error');
+          return;
+        }
+        if (!mobile) {
+          showBanner('সঠিক ১১ সংখ্যার মোবাইল নম্বর (01XXXXXXXXX) দিন।', 'error');
+          return;
+        }
+        if (!password || password.length < 4) {
+          showBanner('কমপক্ষে ৪ অক্ষরের পাসওয়ার্ড দিন।', 'error');
+          return;
+        }
+        if (!tempSelfieDataUrl) {
+          showBanner('অ্যাকাউন্ট খুলতে সেলফি ভেরিফিকেশন সম্পন্ন করুন।', 'error');
+          return;
+        }
+        if (appState.users.some((u) => u.mobile === mobile)) {
+          showBanner('এই ১১ সংখ্যার মোবাইল নম্বরে ইতিমধ্যে একটি অ্যাকাউন্ট রয়েছে।', 'error');
+          return;
+        }
+
+        const newUser = {
+          name,
+          mobile,
+          password,
+          selfieDataUrl: tempSelfieDataUrl,
+          selfieMethod: tempSelfieMethod,
+          balance: 0,
+          transactions: [],
+          createdAt: new Date().toISOString(),
+        };
+
+        appState.users.push(newUser);
+        appState.activeUserMobile = mobile;
+        tempSelfieDataUrl = '';
+        tempSelfieMethod = '';
+        $('selfiePreviewBox').classList.add('hidden');
+        $('selfieStatusPill').textContent = 'ভেরিফাই হয়নি';
+        $('selfieStatusPill').className = 'rounded-full bg-amber-100 text-amber-800 px-2.5 py-0.5 text-[11px] font-bold';
+        $('registerAccountForm').reset();
+
+        await persistAllState();
+        renderUserSection();
+        renderAdminPanel();
+        renderChatFeed();
+        showBanner(`অভিনন্দন ${name}! আপনার ওয়ালেট অ্যাকাউন্ট তৈরি হয়েছে।`, 'success');
+      });
+
+      $('loginAccountForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const mobile = normalizeBangladeshiMobile($('loginMobileField').value);
+        const password = $('loginPasswordField').value;
+
+        const user = appState.users.find((u) => u.mobile === mobile && u.password === password);
+        if (!user) {
+          showBanner('মোবাইল নম্বর বা পাসওয়ার্ড সঠিক নয়।', 'error');
+          return;
+        }
+
+        appState.activeUserMobile = user.mobile;
+        $('loginAccountForm').reset();
+        await persistAllState();
+        renderUserSection();
+        renderChatFeed();
+        showBanner(`স্বাগতম ${user.name}!`, 'success');
+      });
+
+      $('logoutUserBtn').addEventListener('click', async () => {
+        appState.activeUserMobile = null;
+        $('externalLinkViewerPanel').classList.add('hidden');
+        $('externalLinkIframe').src = 'about:blank';
+        await persistAllState();
+        renderUserSection();
+        renderChatFeed();
+        showBanner('আপনি লগআউট করেছেন।', 'info');
+      });
+
+      // BANGLA QR বাটন ও মোডাল
+      document.querySelectorAll('.qr-action-trigger').forEach((btn) => {
+        btn.addEventListener('click', () => openBanglaQrModal(btn.dataset.qrAction));
+      });
+
+      $('closeBanglaQrModalBtn').addEventListener('click', () => {
+        $('banglaQrModal').classList.add('hidden');
+      });
+
+      document.querySelectorAll('.qr-quick-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          $('qrAmountInput').value = chip.dataset.quickAmount;
+        });
+      });
+
+      $('banglaQrTransactionForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const user = getActiveUser();
+        if (!user) return;
+        const amount = Number($('qrAmountInput').value);
+        const refText = $('qrReferenceInput').value.trim();
+
+        if (!(amount > 0)) {
+          showBanner('সঠিক পরিমাণ (৳) লিখুন।', 'error');
+          return;
+        }
+        if ((Number(user.balance) || 0) < amount) {
+          showBanner('আপনার অ্যাকাউন্টে পর্যাপ্ত ব্যালেন্স নেই।', 'error');
+          return;
+        }
+
+        const actionMap = {
+          cash_out: { label: 'ক্যাশ আউট (BANGLA QR)', smsTitle: `ক্যাশ আউট (${user.name})` },
+          recharge: { label: 'মোবাইল রিচার্জ (BANGLA QR)', smsTitle: `রিচার্জ (${user.name})` },
+          payment: { label: 'পেমেন্ট (BANGLA QR)', smsTitle: `পেমেন্ট (${user.name})` },
+        };
+        const cfg = actionMap[activeQrAction] || actionMap.cash_out;
+
+        user.balance = Number(((Number(user.balance) || 0) - amount).toFixed(2));
+        user.transactions = Array.isArray(user.transactions) ? user.transactions : [];
+        user.transactions.unshift({
+          id: 'tx_' + Date.now(),
+          type: activeQrAction,
+          label: refText ? `${cfg.label} • ${refText}` : cfg.label,
+          amount,
+          direction: 'debit',
+          createdAt: new Date().toISOString(),
+        });
+
+        pushAdminSms({
+          category: activeQrAction,
+          title: cfg.smsTitle,
+          mobile: user.mobile,
+          amount,
+          note: refText || `অবশিষ্ট ব্যালেন্স: ${formatBdt(user.balance)}`,
+        });
+
+        $('banglaQrModal').classList.add('hidden');
+        await persistAllState();
+        renderUserSection();
+        renderAdminPanel();
+        showBanner(`${cfg.label} সম্পন্ন হয়েছে। নতুন ব্যালেন্স: ${formatBdt(user.balance)}।`, 'success');
+      });
+
+      // কাজের প্রিভিউ, কপি ও সম্পন্নকরণ
+      $('userTasksList').addEventListener('click', async (e) => {
+        const previewBtn = e.target.closest('.task-preview-btn');
+        if (previewBtn) {
+          const task = appState.tasks.find((t) => t.id === previewBtn.dataset.previewTaskId);
+          if (!task) return;
+          const safeUrl = normalizeExternalUrl(task.url);
+          const embedUrl = task.type === 'youtube' ? extractYoutubeEmbedUrl(safeUrl) : safeUrl;
+          $('externalLinkViewerTitle').textContent = task.title;
+          $('externalLinkViewerDirectTab').href = safeUrl;
+          $('externalLinkIframe').src = embedUrl || safeUrl;
+          $('externalLinkViewerPanel').classList.remove('hidden');
+          return;
+        }
+
+        const copyBtn = e.target.closest('.task-copy-btn');
+        if (copyBtn) {
+          const link = copyBtn.dataset.copyUrl || '';
+          try {
+            await navigator.clipboard.writeText(link);
+            showBanner('লিংক কপি করা হয়েছে।', 'success');
+          } catch (_) {
+            showBanner(`লিংক: ${link}`, 'info');
+          }
+          return;
+        }
+
+        const completeBtn = e.target.closest('.task-complete-btn');
+        if (completeBtn) {
+          const user = getActiveUser();
+          if (!user) {
+            showBanner('কাজ সম্পন্ন করতে আগে অ্যাকাউন্টে লগইন করুন।', 'error');
+            return;
+          }
+          const task = appState.tasks.find((t) => t.id === completeBtn.dataset.completeTaskId);
+          if (!task) return;
+          task.completedBy = Array.isArray(task.completedBy) ? task.completedBy : [];
+          if (task.completedBy.includes(user.mobile)) return;
+
+          const amt = Number(task.amount) || 0;
+          if (task.financeMode === 'reward') {
+            user.balance = Number(((Number(user.balance) || 0) + amt).toFixed(2));
+            user.transactions.unshift({
+              id: 'tx_' + Date.now(),
+              type: 'task_reward',
+              label: `কাজ রিওয়ার্ড: ${task.title}`,
+              amount: amt,
+              direction: 'credit',
+              createdAt: new Date().toISOString(),
+            });
+            pushAdminSms({
+              category: 'task',
+              title: `কাজ রিওয়ার্ড (${user.name})`,
+              mobile: user.mobile,
+              amount: amt,
+              note: task.title,
+            });
+            showBanner(`কাজ সম্পন্ন! আপনার ব্যালেন্সে ${formatBdt(amt)} রিওয়ার্ড যুক্ত হয়েছে।`, 'success');
+          } else {
+            if ((Number(user.balance) || 0) < amt) {
+              showBanner(`এই কাজ সম্পন্ন করতে ${formatBdt(amt)} ব্যালেন্স প্রয়োজন।`, 'error');
+              return;
+            }
+            user.balance = Number(((Number(user.balance) || 0) - amt).toFixed(2));
+            user.transactions.unshift({
+              id: 'tx_' + Date.now(),
+              type: 'task_charge',
+              label: `কাজ চার্জ/ফি: ${task.title}`,
+              amount: amt,
+              direction: 'debit',
+              createdAt: new Date().toISOString(),
+            });
+            pushAdminSms({
+              category: 'task',
+              title: `কাজ চার্জ (${user.name})`,
+              mobile: user.mobile,
+              amount: amt,
+              note: task.title,
+            });
+            showBanner(`কাজ সম্পন্ন! ${formatBdt(amt)} চার্জ কেটে নেওয়া হয়েছে।`, 'success');
+          }
+
+          task.completedBy.push(user.mobile);
+          await persistAllState();
+          renderUserSection();
+          renderAdminPanel();
+        }
+      });
+
+      $('closeExternalLinkViewerBtn').addEventListener('click', () => {
+        $('externalLinkViewerPanel').classList.add('hidden');
+        $('externalLinkIframe').src = 'about:blank';
+      });
+
+      // চ্যাটিং বক্স
+      $('chatScreenshotInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          tempChatScreenshotUrl = String(reader.result);
+          tempChatScreenshotName = file.name;
+          $('chatScreenshotPreviewImg').src = tempChatScreenshotUrl;
+          $('chatScreenshotFileName').textContent = file.name;
+          $('chatScreenshotPreviewBar').classList.remove('hidden');
+          $('chatScreenshotPreviewBar').classList.add('flex');
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+
+      $('clearChatScreenshotBtn').addEventListener('click', () => {
+        tempChatScreenshotUrl = '';
+        tempChatScreenshotName = '';
+        $('chatScreenshotPreviewBar').classList.add('hidden');
+        $('chatScreenshotPreviewBar').classList.remove('flex');
+      });
+
+      $('chatMessageForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const text = $('chatMessageTextInput').value.trim();
+        if (!text && !tempChatScreenshotUrl) {
+          showBanner('মেসেজ লিখুন অথবা স্ক্রিনশট ছবি সংযুক্ত করুন।', 'error');
+          return;
+        }
+
+        const activeUser = getActiveUser();
+        const isAdmin = appState.adminUnlocked;
+        let targetMobile = null;
+
+        if (isAdmin) {
+          const explicitTarget = normalizeBangladeshiMobile($('chatTargetMobileInput').value);
+          const inlineMatch = text.match(/\b(01\d{9})\b/);
+          targetMobile = explicitTarget || (inlineMatch ? inlineMatch[1] : null);
+        }
+
+        appState.chatMessages.push({
+          id: 'chat_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          senderRole: isAdmin ? 'admin' : 'user',
+          senderName: isAdmin ? 'অ্যাডমিন' : activeUser ? activeUser.name : 'ভিজিটর',
+          senderMobile: isAdmin ? ADMIN_MASKED_LABEL : activeUser ? activeUser.mobile : 'লগইন হয়নি',
+          targetMobile,
+          text,
+          screenshotDataUrl: tempChatScreenshotUrl,
+          createdAt: new Date().toISOString(),
+        });
+
+        $('chatMessageTextInput').value = '';
+        if (isAdmin) {
+          $('chatTargetMobileInput').value = '';
+        }
+        tempChatScreenshotUrl = '';
+        tempChatScreenshotName = '';
+        $('chatScreenshotPreviewBar').classList.add('hidden');
+        $('chatScreenshotPreviewBar').classList.remove('flex');
+
+        await persistAllState();
+        renderChatFeed();
+        showBanner(
+          isAdmin
+            ? targetMobile
+              ? `মেসেজটি শুধুমাত্র ${targetMobile} নম্বরে পাঠানো হয়েছে।`
+              : 'মেসেজটি সব অ্যাকাউন্টে অটো পাঠানো হয়েছে।'
+            : 'চ্যাট বার্তা পাঠানো হয়েছে।',
+          'success'
+        );
+      });
+
+      // অ্যাপ চালু
+      (async function initApp() {
+        let loaded = null;
+        try {
+          const lsRaw = localStorage.getItem(STORAGE_KEY);
+          if (lsRaw) loaded = JSON.parse(lsRaw);
+        } catch (_) {}
+
+        if (!loaded) {
+          const idbRaw = await loadFromIndexedDb();
+          if (idbRaw) {
+            try {
+              loaded = JSON.parse(idbRaw);
+            } catch (_) {}
+          }
+        }
+
+        appState = mergeLoadedState(loaded);
+        await persistAllState();
+        renderAdminPanel();
+        renderUserSection();
+        renderChatFeed();
+        renderSmsBarAndInbox();
+      })();
+    })();
+  </script>
+</body>
+</html>
+
+কোনো অংশে আর কোনো বদল বা বাড়তি ফিচার যুক্ত করতে চাইলে নির্দ্বিধায় বলুন।
